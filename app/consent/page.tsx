@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { SubmitButton } from "@/components/SubmitButton";
 import { legalFacts } from "@/lib/legal";
+import { consentMessage } from "@/lib/consent";
 import { acceptTerms } from "./actions";
 
 export const metadata = { title: "Before you continue" };
@@ -9,6 +10,7 @@ export const metadata = { title: "Before you continue" };
 export default async function ConsentPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const f = legalFacts();
+  const message = consentMessage(error, f.email);
   return (
     <>
       <TopBar />
@@ -25,7 +27,7 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
             <input type="checkbox" name="agree" required style={{ width: 20, height: 20, marginTop: 2 }} />
             <span>I agree to the <Link href="/legal/terms" target="_blank">Terms of Service</Link> and consent to {f.name} processing my personal data as described in the <Link href="/legal/privacy" target="_blank">Privacy Notice</Link>.</span>
           </label>
-          {error && <p className="small" role="alert" style={{ color: "var(--coral-dark)" }}>Please tick the box to continue.</p>}
+          {message && <p className="small" role="alert" style={{ color: "var(--coral-dark)" }}>{message}</p>}
           <div><SubmitButton pending="Saving…">Continue</SubmitButton></div>
         </form>
         <p className="small muted">You can withdraw consent at any time by closing your account in Settings → Your data.</p>
